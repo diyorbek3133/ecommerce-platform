@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — MiniMarket</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#7B2FBE;--pd:#5B1F96;--pl:#EDE7F6;--acc:#FFD600;--bg:#F4F0FB;--white:#fff;--text:#1C1033;--muted:#7A6E8A;--border:#E4DCF0;--err:#E53935;--sidebar:#1C1033}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-height:100vh;background:var(--sidebar);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100%;z-index:100;overflow-y:auto}
+.sidebar-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.sidebar-logo .li{font-size:26px;display:block;margin-bottom:5px}
+.sidebar-logo h2{font-size:19px;font-weight:900;color:#fff;letter-spacing:-0.5px}
+.sidebar-logo h2 span{color:var(--acc)}
+.sidebar-logo p{font-size:10px;color:rgba(255,255,255,0.35);margin-top:2px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.nav-group{padding:12px 10px 4px}
+.nav-group-label{font-size:10px;font-weight:800;color:rgba(255,255,255,0.25);letter-spacing:1.5px;text-transform:uppercase;padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,0.5);font-size:13px;font-weight:600;border:none;background:none;width:100%;text-align:left;transition:all 0.15s;margin-bottom:2px}
+.nav-item:hover:not(:disabled){background:rgba(255,255,255,0.07);color:#fff}
+.nav-item.active{background:var(--p);color:#fff}
+.nav-item:disabled{opacity:0.3;cursor:not-allowed}
+.nav-item .ni{font-size:17px}
+.sidebar-bottom{padding:12px 10px;border-top:1px solid rgba(255,255,255,0.08);margin-top:auto}
+.user-info{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--p);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.u-name{font-size:13px;font-weight:700;color:#fff}
+.u-role{font-size:11px;color:rgba(255,255,255,0.35);font-weight:600}
+.btn-logout{width:100%;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:none;color:rgba(255,255,255,0.45);font-size:13px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.15s}
+.btn-logout:hover{background:rgba(229,57,53,0.15);color:#ef9a9a}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--white);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar h1{font-size:19px;font-weight:900;color:var(--text)}
+.topbar p{font-size:12px;color:var(--muted);margin-top:1px}
+.btn-refresh{padding:8px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--text);cursor:pointer}
+.btn-refresh:hover{background:var(--bg)}
+.content{padding:24px;flex:1}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--white);border-radius:16px;padding:18px 20px;border:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.stat-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.si-purple{background:#EDE7F6}.si-blue{background:#E3F2FD}.si-green{background:#E8F5E9}.si-orange{background:#FFF3E0}
+.stat-label{font-size:11px;color:var(--muted);font-weight:700}
+.stat-value{font-size:26px;font-weight:900;color:var(--text);line-height:1.1}
+
+/* TABLE SECTION */
+.ts{background:var(--white);border-radius:18px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px}
+.ts-head{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:14px;flex-wrap:wrap}
+.ts-head h2{font-size:15px;font-weight:800}
+.sbox{position:relative;flex:1;max-width:260px}
+.sbox input{width:100%;padding:8px 12px 8px 34px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Nunito',sans-serif;color:var(--text);outline:none;background:var(--bg);transition:border-color 0.2s}
+.sbox input:focus{border-color:var(--p);background:#fff}
+.sbox input::placeholder{color:#BDB5CC}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)}
+.ftabs{display:flex;gap:5px;flex-wrap:wrap}
+.ftab{padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:none;color:var(--muted);font-family:'Nunito',sans-serif;transition:all 0.15s}
+.ftab:hover{border-color:var(--p);color:var(--p)}
+.ftab.active{background:var(--p);border-color:var(--p);color:#fff}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bg);border-bottom:1px solid var(--border)}
+th{padding:11px 18px;text-align:left;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:0.8px;text-transform:uppercase;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#FAF8FF}
+td{padding:13px 18px;font-size:13px;vertical-align:middle}
+.ucell{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.av.admin{background:#FFF3E0;color:#E65100}.av.seller{background:#E3F2FD;color:#1565C0}.av.customer{background:#EDE7F6;color:#6A1B9A}
+.un{font-weight:700;font-size:13px}.uid{font-size:11px;color:var(--muted);font-weight:600}
+.rbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.rbadge.admin{background:#FFF3E0;color:#E65100}.rbadge.seller{background:#E3F2FD;color:#1565C0}.rbadge.customer{background:#E8F5E9;color:#2E7D32}
+.actions{display:flex;gap:6px;align-items:center}
+.rsel{padding:5px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:11px;font-weight:700;font-family:'Nunito',sans-serif;color:var(--text);background:var(--bg);cursor:pointer;outline:none}
+.btn-s{padding:5px 12px;border-radius:8px;border:none;background:var(--p);color:#fff;font-size:11px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer}
+.btn-s:hover{background:var(--pd)}.btn-s:disabled{background:#C0B8CC;cursor:not-allowed}
+.btn-d{padding:5px 8px;border-radius:8px;border:1.5px solid #FFCDD2;background:#FFF5F5;color:var(--err);font-size:16px;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+.btn-d:hover{background:#FFEBEE}
+.tf{padding:12px 22px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:space-between}
+
+/* CATEGORY GRID */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:20px}
+.cat-card{background:var(--white);border-radius:14px;border:1.5px solid var(--border);overflow:hidden;transition:box-shadow 0.2s,transform 0.15s}
+.cat-card:hover{box-shadow:0 6px 20px rgba(123,47,190,0.1);transform:translateY(-2px)}
+.cat-card-img{width:100%;aspect-ratio:1;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
+.cat-card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cat-card-body{padding:10px 12px}
+.cat-card-name{font-size:13px;font-weight:800;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-card-actions{display:flex;gap:6px}
+.cc-edit{flex:1;padding:5px 0;border-radius:7px;border:1.5px solid var(--border);background:none;font-size:11px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;color:var(--text)}
+.cc-edit:hover{background:var(--bg)}
+.cat-edit-card{border-radius:14px;border:2px solid var(--p);overflow:hidden;box-shadow:0 4px 16px rgba(123,47,190,0.15);background:var(--white)}
+.cat-edit-img{width:100%;aspect-ratio:1;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:38px;position:relative;overflow:hidden;cursor:pointer}
+.cat-edit-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cat-ov{position:absolute;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;opacity:0;transition:opacity 0.2s}
+.cat-edit-img:hover .cat-ov{opacity:1}
+.cat-edit-body{padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.cat-edit-body input[type=text]{width:100%;padding:6px 10px;border:1.5px solid var(--p);border-radius:8px;font-size:12px;font-family:'Nunito',sans-serif;color:var(--text);outline:none;background:#fff}
+.cat-ebtns{display:flex;gap:6px}
+.cat-ebtns button{flex:1;padding:6px 0;border-radius:8px;font-size:11px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer}
+.cat-add-row{display:flex;gap:8px;align-items:center;flex:1;max-width:420px;flex-wrap:wrap}
+.cat-ni{flex:1;min-width:120px;padding:8px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Nunito',sans-serif;color:var(--text);outline:none;background:var(--bg);transition:border-color 0.2s}
+.cat-ni:focus{border-color:var(--p);background:#fff}
+.cat-ni::placeholder{color:#BDB5CC}
+.btn-img-pick{padding:8px 10px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);cursor:pointer;font-size:15px;display:flex;align-items:center;flex-shrink:0}
+.btn-img-pick:hover{border-color:var(--p);background:var(--pl)}
+.btn-add{padding:8px 16px;background:var(--p);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;white-space:nowrap}
+.btn-add:hover{background:var(--pd)}
+
+/* ADDRESS PAGES */
+.addr-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.addr-panel{background:var(--white);border-radius:18px;border:1px solid var(--border);overflow:hidden}
+.addr-panel-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.addr-panel-head h3{font-size:15px;font-weight:800}
+.addr-list{max-height:420px;overflow-y:auto}
+.addr-item{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;transition:background 0.15s}
+.addr-item:last-child{border-bottom:none}
+.addr-item:hover{background:#FAF8FF}
+.addr-item.editing{background:var(--pl);border-left:3px solid var(--p)}
+.addr-item-info{flex:1;min-width:0}
+.addr-item-name{font-size:14px;font-weight:700}
+.addr-item-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addr-item-actions{display:flex;gap:6px;flex-shrink:0}
+.addr-edit-form{padding:16px 20px;background:var(--pl);border-top:1px solid var(--border)}
+.addr-edit-form h4{font-size:13px;font-weight:800;margin-bottom:12px;color:var(--p)}
+.fgrp{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fgrp label{font-size:11px;font-weight:700;color:var(--text)}
+.fgrp input,.fgrp select{padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Nunito',sans-serif;color:var(--text);outline:none;background:#fff;transition:border-color 0.2s;width:100%}
+.fgrp input:focus,.fgrp select:focus{border-color:var(--p)}
+.fgrp input::placeholder{color:#BDB5CC}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fbtns{display:flex;gap:8px;margin-top:4px}
+.fbtn-save{padding:9px 20px;background:var(--p);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer}
+.fbtn-save:hover{background:var(--pd)}
+.fbtn-cancel{padding:9px 16px;background:none;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;color:var(--muted)}
+.fbtn-cancel:hover{background:var(--border)}
+.city-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#EDE7F6;color:var(--pd)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(28,16,51,0.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--white);border-radius:20px;padding:32px;max-width:360px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.2);transform:scale(0.95);transition:transform 0.2s}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:10px}
+.modal p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:22px}
+.modal p strong{color:var(--text)}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;padding:11px;border-radius:12px;font-size:13px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer}
+.mbtn-cancel{background:var(--bg);border:1.5px solid var(--border);color:var(--muted)}
+.mbtn-cancel:hover{background:var(--border)}
+.mbtn-confirm{background:var(--err);border:none;color:#fff}
+.mbtn-confirm:hover{background:#C62828}
+
+/* LOADING/EMPTY */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;gap:12px;color:var(--muted);font-size:13px;font-weight:600}
+.spin{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--p);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .em{font-size:36px;margin-bottom:8px}
+.empty p{font-size:13px;font-weight:600}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:999}
+.toast{padding:11px 16px;border-radius:12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.12);animation:tIn 0.3s ease;max-width:280px}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9}
+.toast.error{background:#FFEBEE;color:#B71C1C;border:1px solid #FFCDD2}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="li">🛒</span>
+    <h2>Mini<span>Market</span></h2>
+    <p>Admin Panel</p>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Asosiy</div>
+    <button class="nav-item active" id="nav-users" onclick="go('users')"><span class="ni">👥</span> Foydalanuvchilar</button>
+    <button class="nav-item" id="nav-categories" onclick="go('categories')"><span class="ni">🏷️</span> Kategoriyalar</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Manzil</div>
+    <button class="nav-item" id="nav-cities" onclick="go('cities')"><span class="ni">🏙️</span> Shaharlar</button>
+    <button class="nav-item" id="nav-pickups" onclick="go('pickups')"><span class="ni">📍</span> Topshirish punktlari</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Tez orada</div>
+    <button class="nav-item" disabled><span class="ni">📦</span> Mahsulotlar</button>
+    <button class="nav-item" disabled><span class="ni">🛍️</span> Buyurtmalar</button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-info">
+      <div class="avatar" id="sideAv">A</div>
+      <div><div class="u-name" id="sideUn">...</div><div class="u-role">Admin</div></div>
+    </div>
+    <button class="btn-logout" onclick="logout()">🚪 Chiqish</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="tbTitle">Foydalanuvchilar boshqaruvi</h1>
+      <p id="tbSub">Barcha foydalanuvchilarni boshqaring</p>
+    </div>
+    <button class="btn-refresh" onclick="refreshCur()">🔄 Yangilash</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ USERS ══ -->
+    <div id="page-users">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-icon si-purple">👥</div><div><div class="stat-label">Jami</div><div class="stat-value" id="uTotal">—</div></div></div>
+        <div class="stat-card"><div class="stat-icon si-green">🛍️</div><div><div class="stat-label">Mijozlar</div><div class="stat-value" id="uCust">—</div></div></div>
+        <div class="stat-card"><div class="stat-icon si-blue">🏪</div><div><div class="stat-label">Sotuvchilar</div><div class="stat-value" id="uSell">—</div></div></div>
+      </div>
+      <div class="ts">
+        <div class="ts-head">
+          <h2>Foydalanuvchilar</h2>
+          <div class="sbox"><span class="si">🔍</span><input type="text" id="uSearch" placeholder="Qidirish..." oninput="renderUsers()"></div>
+          <div class="ftabs">
+            <button class="ftab active" onclick="setUFilter('all',this)">Barchasi</button>
+            <button class="ftab" onclick="setUFilter('admin',this)">Admin</button>
+            <button class="ftab" onclick="setUFilter('seller',this)">Sotuvchi</button>
+            <button class="ftab" onclick="setUFilter('customer',this)">Mijoz</button>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Foydalanuvchi</th><th>Rol</th><th>Rolni o'zgartirish</th><th>Amallar</th></tr></thead>
+          <tbody id="uTable"><tr><td colspan="5"><div class="loading"><div class="spin"></div>Yuklanmoqda...</div></td></tr></tbody>
+        </table></div>
+        <div class="tf"><span id="uFooter">—</span></div>
+      </div>
+    </div>
+
+    <!-- ══ CATEGORIES ══ -->
+    <div id="page-categories" style="display:none">
+      <div class="ts">
+        <div class="ts-head">
+          <h2>Kategoriyalar</h2>
+          <div class="cat-add-row">
+            <input type="text" id="catNameInput" class="cat-ni" placeholder="Yangi kategoriya nomi...">
+            <label class="btn-img-pick" title="Rasm">🖼️<input type="file" id="catImg" accept="image/*" style="display:none" onchange="onCatImg()"></label>
+            <span id="catImgName" style="font-size:11px;color:var(--muted);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+            <button class="btn-add" onclick="addCat()">+ Qo'shish</button>
+          </div>
+        </div>
+        <div id="catGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:20px"></div>
+        <div id="catLoading" style="display:none;padding:40px"><div class="loading"><div class="spin"></div>Yuklanmoqda...</div></div>
+        <div class="tf"><span id="catFooter">—</span></div>
+      </div>
+    </div>
+
+    <!-- ══ CITIES ══ -->
+    <div id="page-cities" style="display:none">
+      <div class="ts">
+        <div class="ts-head">
+          <h2>Shaharlar</h2>
+          <div class="cat-add-row">
+            <input type="text" id="cityInput" class="cat-ni" placeholder="Yangi shahar nomi..." onkeydown="if(event.key==='Enter')addCity()">
+            <button class="btn-add" onclick="addCity()">+ Qo'shish</button>
+          </div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>#</th><th>Shahar nomi</th><th>Tahrirlash</th><th>O'chirish</th></tr></thead>
+            <tbody id="cityTable"><tr><td colspan="4"><div class="loading"><div class="spin"></div>Yuklanmoqda...</div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="tf"><span id="cityFooter">—</span></div>
+      </div>
+    </div>
+
+    <!-- ══ PICKUPS ══ -->
+    <div id="page-pickups" style="display:none">
+      <div class="addr-grid">
+        <!-- List -->
+        <div class="addr-panel">
+          <div class="addr-panel-head">
+            <h3>📍 Topshirish punktlari</h3>
+            <button class="btn-add" onclick="openPickupForm(null)">+ Qo'shish</button>
+          </div>
+          <div class="addr-list" id="pickupList">
+            <div class="loading"><div class="spin"></div>Yuklanmoqda...</div>
+          </div>
+        </div>
+        <!-- Form -->
+        <div class="addr-panel">
+          <div class="addr-panel-head"><h3 id="pickupFormTitle">Yangi punkt</h3></div>
+          <div style="padding:20px">
+            <div class="fgrp">
+              <label>Shahar</label>
+              <select id="pickupCity"></select>
+            </div>
+            <div class="fgrp">
+              <label>Manzil</label>
+              <input type="text" id="pickupAddr" placeholder="Ko'cha, uy raqami...">
+            </div>
+            <div class="fgrp">
+              <label>Xarita URL (ixtiyoriy)</label>
+              <input type="text" id="pickupMap" placeholder="https://maps.app.goo.gl/...">
+            </div>
+            <div class="fbtns">
+              <button class="fbtn-save" onclick="savePickup()">Saqlash</button>
+              <button class="fbtn-cancel" onclick="resetPickupForm()">Bekor</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="delModal">
+  <div class="modal">
+    <h3>🗑️ O'chirishni tasdiqlang</h3>
+    <p><strong id="delName"></strong> ni o'chirasizmi? Bu amalni ortga qaytarib bo'lmaydi.</p>
+    <div class="modal-actions">
+      <button class="mbtn-cancel" onclick="closeDelModal()">Bekor</button>
+      <button class="mbtn-confirm" id="delConfirmBtn" onclick="confirmDel()">Ha, o'chirish</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="tw"></div>
+
+<script>
+const BASE  = 'http://127.0.0.1:8000';
+const token = localStorage.getItem('access');
+const uname = localStorage.getItem('username');
+const urole = localStorage.getItem('is_admin');
+if (!token || urole !== 'admin') window.location.href = '/login.html';
+document.getElementById('sideUn').textContent = uname || 'Admin';
+document.getElementById('sideAv').textContent = (uname||'A')[0].toUpperCase();
+
+var curPage    = 'users';
+var allUsers   = [];
+var uFilter    = 'all';
+var allCats    = [];
+var editCatId  = null;
+var allCities  = [];
+var editCityId = null;
+var allPickups = [];
+var editPickId = null;
+var delAction  = null;
+
+var pages = {
+  users:      { title:'Foydalanuvchilar boshqaruvi', sub:'Rollarni o\'zgartiring yoki o\'chiring' },
+  categories: { title:'Kategoriyalar boshqaruvi',    sub:'Qo\'shing, tahrirlang yoki o\'chiring' },
+  cities:     { title:'Shaharlar boshqaruvi',         sub:'Shaharlarni boshqaring' },
+  pickups:    { title:'Topshirish punktlari',         sub:'Shaharlar bo\'yicha punktlarni boshqaring' }
+};
+
+function go(page) {
+  curPage = page;
+  ['users','categories','cities','pickups'].forEach(function(p) {
+    document.getElementById('page-'+p).style.display = p===page ? 'block' : 'none';
+    var nav = document.getElementById('nav-'+p);
+    if (nav) nav.classList.toggle('active', p===page);
+  });
+  document.getElementById('tbTitle').textContent = pages[page].title;
+  document.getElementById('tbSub').textContent   = pages[page].sub;
+  if (page==='users')      loadUsers();
+  if (page==='categories') loadCats();
+  if (page==='cities')     loadCities();
+  if (page==='pickups')    loadPickups();
+}
+
+function refreshCur() { go(curPage); }
+
+// ══════════════════════════════════════════
+// USERS
+// ══════════════════════════════════════════
+async function loadUsers() {
+  document.getElementById('uTable').innerHTML = '<tr><td colspan="5"><div class="loading"><div class="spin"></div>Yuklanmoqda...</div></td></tr>';
+  try {
+    var res = await fetch(BASE+'/user/manage/', {headers:{'Authorization':'Bearer '+token}});
+    if (res.status===401) { logout(); return; }
+    allUsers = await res.json();
+    document.getElementById('uTotal').textContent = allUsers.length;
+    document.getElementById('uCust').textContent  = allUsers.filter(function(u){return u.role==='customer';}).length;
+    document.getElementById('uSell').textContent  = allUsers.filter(function(u){return u.role==='seller';}).length;
+    renderUsers();
+  } catch(e) { toast('❌ Xatolik','error'); }
+}
+
+function setUFilter(role, el) {
+  uFilter = role;
+  document.querySelectorAll('.ftab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  renderUsers();
+}
+
+function renderUsers() {
+  var q = document.getElementById('uSearch').value.toLowerCase();
+  var list = allUsers.filter(function(u) {
+    return (uFilter==='all'||u.role===uFilter) && u.username.toLowerCase().includes(q);
+  });
+  document.getElementById('uFooter').textContent = 'Jami '+allUsers.length+' ta';
+  var rE={admin:'⚙️',seller:'🏪',customer:'👤'}, rL={admin:'Admin',seller:'Sotuvchi',customer:'Mijoz'};
+  if (!list.length) { document.getElementById('uTable').innerHTML='<tr><td colspan="5"><div class="empty"><div class="em">🔍</div><p>Topilmadi</p></div></td></tr>'; return; }
+  document.getElementById('uTable').innerHTML = list.map(function(u,i) {
+    return '<tr>'+
+      '<td style="color:var(--muted);font-weight:700;font-size:12px">'+(i+1)+'</td>'+
+      '<td><div class="ucell"><div class="av '+u.role+'">'+u.username[0].toUpperCase()+'</div>'+
+        '<div><div class="un">'+u.username+'</div><div class="uid">'+u.id.slice(0,8)+'...</div></div></div></td>'+
+      '<td><span class="rbadge '+u.role+'">'+rE[u.role]+' '+rL[u.role]+'</span></td>'+
+      '<td><select class="rsel" id="rs'+u.id+'">'+
+        '<option value="customer"'+(u.role==='customer'?' selected':'')+'>👤 Mijoz</option>'+
+        '<option value="seller"'+(u.role==='seller'?' selected':'')+'>🏪 Sotuvchi</option>'+
+        '<option value="admin"'+(u.role==='admin'?' selected':'')+'>⚙️ Admin</option>'+
+      '</select></td>'+
+      '<td><div class="actions">'+
+        '<button class="btn-s" id="sb'+u.id+'" onclick="saveRole(\''+u.id+'\',\''+u.username+'\')">Saqlash</button>'+
+        '<button class="btn-d" onclick="askDel(\'user\',\''+u.id+'\',\''+u.username+'\')">🗑️</button>'+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+}
+
+async function saveRole(id, name) {
+  var sel=document.getElementById('rs'+id), btn=document.getElementById('sb'+id);
+  btn.disabled=true; btn.textContent='...';
+  try {
+    var res=await fetch(BASE+'/user/manage/'+id+'/',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({role:sel.value})});
+    if (!res.ok) throw new Error();
+    var data=await res.json();
+    var u=allUsers.find(function(x){return x.id===id;}); if(u) u.role=data.role;
+    document.getElementById('uTotal').textContent=allUsers.length;
+    document.getElementById('uCust').textContent=allUsers.filter(function(u){return u.role==='customer';}).length;
+    document.getElementById('uSell').textContent=allUsers.filter(function(u){return u.role==='seller';}).length;
+    renderUsers(); toast('✅ '+name+' roli o\'zgartirildi','success');
+  } catch(e) { toast('❌ Xatolik','error'); btn.disabled=false; btn.textContent='Saqlash'; }
+}
+
+// ══════════════════════════════════════════
+// CATEGORIES
+// ══════════════════════════════════════════
+async function loadCats() {
+  document.getElementById('catGrid').innerHTML='';
+  document.getElementById('catLoading').style.display='block';
+  try {
+    var res=await fetch(BASE+'/product/category/',{headers:{'Authorization':'Bearer '+token}});
+    allCats=await res.json(); renderCats();
+  } catch(e) { toast('❌ Xatolik','error'); }
+  document.getElementById('catLoading').style.display='none';
+}
+
+function onCatImg() {
+  var f=document.getElementById('catImg').files[0];
+  document.getElementById('catImgName').textContent=f?f.name:'';
+}
+
+function renderCats() {
+  document.getElementById('catFooter').textContent='Jami '+allCats.length+' ta kategoriya';
+  document.getElementById('catGrid').innerHTML=allCats.map(function(c) {
+    var src=c.image?(c.image.startsWith('http')?c.image:BASE+c.image):'';
+    var thumb=src?'<img src="'+src+'" style="width:100%;height:100%;object-fit:cover;display:block">':'<span style="font-size:38px">🏷️</span>';
+    if (editCatId===c.id) {
+      var cur=src?'<img src="'+src+'" style="width:100%;height:100%;object-fit:cover;display:block">':'<span style="font-size:38px">🏷️</span>';
+      return '<div class="cat-edit-card">'+
+        '<label class="cat-edit-img">'+cur+'<div class="cat-ov">🖼️</div>'+
+          '<input type="file" id="ceImg'+c.id+'" accept="image/*" style="display:none" onchange="prevCeImg('+c.id+')">'+
+        '</label>'+
+        '<div class="cat-edit-body">'+
+          '<input type="text" id="ceN'+c.id+'" value="'+c.name.replace(/"/g,'&quot;')+'" onkeydown="if(event.key===\'Enter\')saveCat('+c.id+')">'+
+          '<div class="cat-ebtns">'+
+            '<button style="border:none;background:var(--p);color:#fff" onclick="saveCat('+c.id+')">✓ Saqlash</button>'+
+            '<button style="border:1.5px solid var(--border);background:none;color:var(--muted)" onclick="cancelCatEdit()">✕</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }
+    return '<div class="cat-card">'+
+      '<div class="cat-card-img">'+thumb+'</div>'+
+      '<div class="cat-card-body">'+
+        '<div class="cat-card-name" title="'+c.name+'">'+c.name+'</div>'+
+        '<div class="cat-card-actions">'+
+          '<button class="cc-edit" onclick="startCatEdit('+c.id+')">✏️</button>'+
+          '<button class="btn-d" onclick="askDel(\'cat\','+c.id+',\''+c.name.replace(/'/g,"\\'")+'\')">🗑️</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  if (editCatId!==null) {
+    setTimeout(function(){var el=document.getElementById('ceN'+editCatId);if(el){el.focus();el.select();}},30);
+  }
+}
+
+function startCatEdit(id){editCatId=id;renderCats();}
+function cancelCatEdit(){editCatId=null;renderCats();}
+
+function prevCeImg(id){
+  var f=document.getElementById('ceImg'+id).files[0]; if(!f) return;
+  var r=new FileReader(); r.onload=function(e){
+    var cur=document.getElementById('ceImg'+id).previousElementSibling;
+    if(cur) cur.outerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;display:block">';
+  }; r.readAsDataURL(f);
+}
+
+async function saveCat(id){
+  var inp=document.getElementById('ceN'+id), imgI=document.getElementById('ceImg'+id);
+  var name=inp?inp.value.trim():''; if(!name){toast('❌ Nom kiriting','error');return;}
+  var fd=new FormData(); fd.append('name',name);
+  if(imgI&&imgI.files[0]) fd.append('image',imgI.files[0]);
+  try {
+    var res=await fetch(BASE+'/product/category/'+id+'/',{method:'PATCH',headers:{'Authorization':'Bearer '+token},body:fd});
+    if(!res.ok) throw new Error();
+    var data=await res.json();
+    var c=allCats.find(function(x){return x.id===id;}); if(c){c.name=data.name;c.image=data.image;}
+    editCatId=null; renderCats(); toast('✅ Yangilandi','success');
+  } catch(e){toast('❌ Xatolik','error');}
+}
+
+async function addCat(){
+  var ni=document.getElementById('catNameInput'), ii=document.getElementById('catImg');
+  var name=ni.value.trim(); if(!name){toast('❌ Nom kiriting','error');ni.focus();return;}
+  var fd=new FormData(); fd.append('name',name);
+  if(ii.files[0]) fd.append('image',ii.files[0]);
+  try {
+    var res=await fetch(BASE+'/product/category/',{method:'POST',headers:{'Authorization':'Bearer '+token},body:fd});
+    if(!res.ok) throw new Error();
+    var data=await res.json(); allCats.push(data);
+    ni.value=''; ii.value=''; document.getElementById('catImgName').textContent='';
+    renderCats(); toast('✅ "'+data.name+'" qo\'shildi','success');
+  } catch(e){toast('❌ Xatolik','error');}
+}
+
+// ══════════════════════════════════════════
+// CITIES
+// ══════════════════════════════════════════
+async function loadCities(){
+  document.getElementById('cityTable').innerHTML='<tr><td colspan="4"><div class="loading"><div class="spin"></div>Yuklanmoqda...</div></td></tr>';
+  try{
+    var res=await fetch(BASE+'/address/city/',{headers:{'Authorization':'Bearer '+token}});
+    allCities=await res.json(); renderCities();
+  }catch(e){toast('❌ Xatolik','error');}
+}
+
+function renderCities(){
+  document.getElementById('cityFooter').textContent='Jami '+allCities.length+' ta shahar';
+  if(!allCities.length){
+    document.getElementById('cityTable').innerHTML='<tr><td colspan="4"><div class="empty"><div class="em">🏙️</div><p>Shahar yo\'q</p></div></td></tr>';
+    return;
+  }
+  document.getElementById('cityTable').innerHTML=allCities.map(function(c,i){
+    if(editCityId===c.id){
+      return '<tr style="background:var(--pl)">'+
+        '<td style="color:var(--muted);font-weight:700;font-size:12px">'+(i+1)+'</td>'+
+        '<td><input id="cin'+c.id+'" style="padding:6px 10px;border:1.5px solid var(--p);border-radius:8px;font-size:13px;font-family:Nunito,sans-serif;outline:none;width:200px" value="'+c.name+'" onkeydown="if(event.key===\'Enter\')saveCity('+c.id+')"></td>'+
+        '<td><div style="display:flex;gap:6px">'+
+          '<button class="btn-s" onclick="saveCity('+c.id+')">✓ Saqlash</button>'+
+          '<button class="fbtn-cancel" onclick="cancelCityEdit()" style="padding:5px 12px;font-size:11px">Bekor</button>'+
+        '</div></td>'+
+        '<td></td></tr>';
+    }
+    return '<tr>'+
+      '<td style="color:var(--muted);font-weight:700;font-size:12px">'+(i+1)+'</td>'+
+      '<td style="font-weight:700;font-size:14px">'+c.name+'</td>'+
+      '<td><button class="btn-s" style="background:none;border:1.5px solid var(--border);color:var(--text)" onclick="startCityEdit('+c.id+')">✏️ Tahrirlash</button></td>'+
+      '<td><button class="btn-d" onclick="askDel(\'city\','+c.id+',\''+c.name.replace(/'/g,"\\'")+'\')">🗑️</button></td>'+
+    '</tr>';
+  }).join('');
+  if(editCityId!==null){setTimeout(function(){var el=document.getElementById('cin'+editCityId);if(el){el.focus();el.select();}},30);}
+}
+
+function startCityEdit(id){editCityId=id;renderCities();}
+function cancelCityEdit(){editCityId=null;renderCities();}
+
+async function saveCity(id){
+  var inp=document.getElementById('cin'+id);
+  var name=inp?inp.value.trim():''; if(!name){toast('❌ Nom kiriting','error');return;}
+  try{
+    var res=await fetch(BASE+'/address/city/'+id+'/',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({name:name})});
+    if(!res.ok) throw new Error();
+    var data=await res.json();
+    var c=allCities.find(function(x){return x.id===id;}); if(c) c.name=data.name;
+    editCityId=null; renderCities(); toast('✅ Yangilandi','success');
+    refreshPickupCities();
+  }catch(e){toast('❌ Xatolik','error');}
+}
+
+async function addCity(){
+  var inp=document.getElementById('cityInput');
+  var name=inp.value.trim(); if(!name){toast('❌ Nom kiriting','error');inp.focus();return;}
+  try{
+    var res=await fetch(BASE+'/address/city/',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({name:name})});
+    if(!res.ok) throw new Error();
+    var data=await res.json(); allCities.push(data);
+    inp.value=''; renderCities(); toast('✅ "'+data.name+'" qo\'shildi','success');
+    refreshPickupCities();
+  }catch(e){toast('❌ Xatolik','error');}
+}
+
+// ══════════════════════════════════════════
+// PICKUPS
+// ══════════════════════════════════════════
+async function loadPickups(){
+  document.getElementById('pickupList').innerHTML='<div class="loading"><div class="spin"></div>Yuklanmoqda...</div>';
+  try{
+    var [r1,r2]=await Promise.all([
+      fetch(BASE+'/address/pickupoint/',{headers:{'Authorization':'Bearer '+token}}),
+      fetch(BASE+'/address/city/',{headers:{'Authorization':'Bearer '+token}})
+    ]);
+    allPickups=await r1.json();
+    allCities=await r2.json();
+    renderPickupList();
+    refreshPickupCities();
+  }catch(e){toast('❌ Xatolik','error');}
+}
+
+function getCityName(id){var c=allCities.find(function(x){return x.id===id;}); return c?c.name:'#'+id;}
+
+function renderPickupList(){
+  if(!allPickups.length){
+    document.getElementById('pickupList').innerHTML='<div class="empty"><div class="em">📍</div><p>Punkt yo\'q</p></div>';
+    return;
+  }
+  document.getElementById('pickupList').innerHTML=allPickups.map(function(p){
+    return '<div class="addr-item" id="pi'+p.id+'">'+
+      '<div class="addr-item-info">'+
+        '<div class="addr-item-name"><span class="city-badge">'+getCityName(p.city)+'</span></div>'+
+        '<div class="addr-item-sub" style="margin-top:4px">'+p.address+'</div>'+
+        (p.map_url?'<div style="margin-top:4px"><a href="'+p.map_url+'" target="_blank" style="font-size:11px;color:var(--p);font-weight:600">🗺️ Xaritada ko\'rish</a></div>':'')+'</div>'+
+      '<div class="addr-item-actions">'+
+        '<button class="btn-s" style="background:none;border:1.5px solid var(--border);color:var(--text);font-size:11px" onclick="openPickupForm('+p.id+')">✏️</button>'+
+        '<button class="btn-d" onclick="askDel(\'pickup\','+p.id+',\''+p.address.replace(/'/g,"\\'")+'\')">🗑️</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function refreshPickupCities(){
+  var sel=document.getElementById('pickupCity');
+  if(!sel) return;
+  var cur=sel.value;
+  sel.innerHTML=allCities.map(function(c){return '<option value="'+c.id+'"'+(c.id==cur?' selected':'')+'>'+c.name+'</option>';}).join('');
+}
+
+function openPickupForm(id){
+  editPickId=id;
+  document.getElementById('pickupFormTitle').textContent=id?'Tahrirlash':'Yangi punkt';
+  if(id){
+    var p=allPickups.find(function(x){return x.id===id;});
+    if(p){
+      document.getElementById('pickupCity').value=p.city;
+      document.getElementById('pickupAddr').value=p.address;
+      document.getElementById('pickupMap').value=p.map_url||'';
+    }
+  } else {
+    document.getElementById('pickupAddr').value='';
+    document.getElementById('pickupMap').value='';
+  }
+}
+
+function resetPickupForm(){
+  editPickId=null;
+  document.getElementById('pickupFormTitle').textContent='Yangi punkt';
+  document.getElementById('pickupAddr').value='';
+  document.getElementById('pickupMap').value='';
+}
+
+async function savePickup(){
+  var city=document.getElementById('pickupCity').value;
+  var addr=document.getElementById('pickupAddr').value.trim();
+  var murl=document.getElementById('pickupMap').value.trim();
+  if(!city){toast('❌ Shahar tanlang','error');return;}
+  if(!addr){toast('❌ Manzil kiriting','error');return;}
+  var body={city:parseInt(city),address:addr,map_url:murl};
+  try{
+    var res,data;
+    if(editPickId){
+      res=await fetch(BASE+'/address/pickupoint/'+editPickId+'/',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+      if(!res.ok) throw new Error();
+      data=await res.json();
+      var idx=allPickups.findIndex(function(x){return x.id===editPickId;}); if(idx!==-1) allPickups[idx]=data;
+      toast('✅ Yangilandi','success');
+    } else {
+      res=await fetch(BASE+'/address/pickupoint/',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+      if(!res.ok) throw new Error();
+      data=await res.json(); allPickups.push(data);
+      toast('✅ Qo\'shildi','success');
+    }
+    renderPickupList(); resetPickupForm();
+  }catch(e){toast('❌ Xatolik','error');}
+}
+
+// ══════════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════════
+function askDel(type, id, name){
+  delAction={type:type,id:id};
+  document.getElementById('delName').textContent='"'+name+'"';
+  var btn=document.getElementById('delConfirmBtn'); btn.disabled=false; btn.textContent="Ha, o'chirish";
+  document.getElementById('delModal').classList.add('open');
+}
+function closeDelModal(){
+  document.getElementById('delModal').classList.remove('open');
+  delAction=null;
+  var btn=document.getElementById('delConfirmBtn'); btn.disabled=false; btn.textContent="Ha, o'chirish";
+}
+document.getElementById('delModal').addEventListener('click',function(e){if(e.target===this)closeDelModal();});
+
+async function confirmDel(){
+  if(!delAction) return;
+  var btn=document.getElementById('delConfirmBtn'); btn.disabled=true; btn.textContent="O'chirilmoqda...";
+  var urls={user:BASE+'/user/manage/',cat:BASE+'/product/category/',city:BASE+'/address/city/',pickup:BASE+'/address/pickupoint/'};
+  try{
+    var res=await fetch(urls[delAction.type]+delAction.id+'/',{method:'DELETE',headers:{'Authorization':'Bearer '+token}});
+    if(!res.ok) throw new Error();
+    if(delAction.type==='user'){allUsers=allUsers.filter(function(x){return x.id!==delAction.id;});document.getElementById('uTotal').textContent=allUsers.length;document.getElementById('uCust').textContent=allUsers.filter(function(u){return u.role==='customer';}).length;document.getElementById('uSell').textContent=allUsers.filter(function(u){return u.role==='seller';}).length;renderUsers();}
+    if(delAction.type==='cat'){allCats=allCats.filter(function(x){return x.id!==delAction.id;});renderCats();}
+    if(delAction.type==='city'){allCities=allCities.filter(function(x){return x.id!==delAction.id;});renderCities();refreshPickupCities();}
+    if(delAction.type==='pickup'){allPickups=allPickups.filter(function(x){return x.id!==delAction.id;});renderPickupList();}
+    closeDelModal(); toast('🗑️ O\'chirildi','success');
+  }catch(e){toast('❌ Xatolik','error'); closeDelModal();}
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function toast(msg,type){
+  var el=document.createElement('div'); el.className='toast '+(type||'success'); el.textContent=msg;
+  document.getElementById('tw').appendChild(el); setTimeout(function(){el.remove();},3200);
+}
+function logout(){localStorage.clear();window.location.href='/login.html';}
+
+// INIT
+loadUsers();
+</script>
+</body>
+</html>

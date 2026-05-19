@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Panel — MiniMarket</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#7B2FBE;--pd:#5B1F96;--pl:#EDE7F6;--acc:#FFD600;--bg:#F4F0FB;--white:#fff;--text:#1C1033;--muted:#7A6E8A;--border:#E4DCF0;--err:#E53935;--sidebar:#1C1033}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-height:100vh;background:var(--sidebar);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100%;z-index:100}
+.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.sidebar-logo .logo-icon{font-size:28px;display:block;margin-bottom:6px}
+.sidebar-logo h2{font-size:20px;font-weight:900;color:#fff;letter-spacing:-0.5px}
+.sidebar-logo h2 span{color:var(--acc)}
+.sidebar-logo p{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,0.55);font-size:14px;font-weight:600;border:none;background:none;width:100%;text-align:left;transition:all 0.15s}
+.nav-item:hover:not(:disabled){background:rgba(255,255,255,0.07);color:#fff}
+.nav-item.active{background:var(--p);color:#fff}
+.nav-item:disabled{opacity:0.35;cursor:not-allowed}
+.sidebar-bottom{padding:16px 12px;border-top:1px solid rgba(255,255,255,0.08)}
+.user-info{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:8px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--p);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.u-name{font-size:13px;font-weight:700;color:#fff}
+.u-role{font-size:11px;color:rgba(255,255,255,0.4);font-weight:600}
+.btn-logout{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:none;color:rgba(255,255,255,0.5);font-size:13px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.15s}
+.btn-logout:hover{background:rgba(229,57,53,0.15);color:#ef9a9a}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--white);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar h1{font-size:20px;font-weight:900;color:var(--text)}
+.topbar p{font-size:13px;color:var(--muted);margin-top:1px}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+.btn-refresh{padding:9px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--text);cursor:pointer}
+.btn-refresh:hover{background:var(--bg)}
+.btn-add-product{padding:9px 18px;border-radius:10px;border:none;background:var(--p);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-add-product:hover{background:var(--pd)}
+.content{padding:28px;flex:1}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--white);border-radius:16px;padding:20px 22px;border:1px solid var(--border);display:flex;align-items:center;gap:16px}
+.stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-icon.purple{background:#EDE7F6}.stat-icon.blue{background:#E3F2FD}.stat-icon.green{background:#E8F5E9}
+.stat-label{font-size:12px;color:var(--muted);font-weight:700}
+.stat-value{font-size:28px;font-weight:900;color:var(--text);line-height:1.1}
+
+/* PRODUCT GRID */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.prod-card{background:var(--white);border-radius:16px;border:1.5px solid var(--border);overflow:hidden;transition:box-shadow 0.2s,transform 0.2s}
+.prod-card:hover{box-shadow:0 8px 28px rgba(123,47,190,0.12);transform:translateY(-2px)}
+.prod-img{width:100%;aspect-ratio:4/3;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;position:relative}
+.prod-img img{width:100%;height:100%;object-fit:cover;display:block}
+.prod-body{padding:14px}
+.prod-name{font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-price{font-size:16px;font-weight:900;color:var(--p);margin-bottom:4px}
+.prod-desc{font-size:12px;color:var(--muted);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod-meta{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.badge.stock{background:#E8F5E9;color:#2E7D32}
+.badge.cat{background:#EDE7F6;color:#6A1B9A}
+.prod-actions{display:flex;gap:8px}
+.btn-edit{flex:1;padding:8px 0;border-radius:9px;border:1.5px solid var(--border);background:none;font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;color:var(--text);transition:background 0.15s}
+.btn-edit:hover{background:var(--bg)}
+.btn-del{padding:8px 12px;border-radius:9px;border:1.5px solid #FFCDD2;background:#FFF5F5;color:var(--err);font-size:16px;cursor:pointer;transition:all 0.15s}
+.btn-del:hover{background:#FFEBEE}
+
+/* EMPTY / LOADING */
+.empty-state{grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--muted)}
+.empty-state .emoji{font-size:56px;margin-bottom:14px}
+.empty-state p{font-size:15px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.empty-state span{font-size:13px}
+.loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;gap:14px;color:var(--muted);font-size:14px;font-weight:600}
+.spin{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--p);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(28,16,51,0.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--white);border-radius:24px;padding:0;max-width:480px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.2);transform:scale(0.95);transition:transform 0.2s;max-height:90vh;overflow-y:auto}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-head{padding:24px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:18px;font-weight:900}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1;padding:4px}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:20px 28px 28px;display:flex;flex-direction:column;gap:16px}
+
+/* FORM */
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:13px;font-weight:700;color:var(--text)}
+.form-group input,.form-group select,.form-group textarea{padding:11px 14px;border:1.5px solid var(--border);border-radius:11px;font-size:14px;font-family:'Nunito',sans-serif;color:var(--text);outline:none;background:var(--bg);transition:border-color 0.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--p);background:#fff}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#BDB5CC}
+.form-group textarea{resize:vertical;min-height:80px}
+.img-upload-box{border:2px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:border-color 0.2s;background:var(--bg);position:relative}
+.img-upload-box:hover{border-color:var(--p);background:var(--pl)}
+.img-upload-box input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.img-upload-box .upload-icon{font-size:32px;margin-bottom:6px}
+.img-upload-box p{font-size:13px;font-weight:600;color:var(--muted)}
+.img-upload-box p span{color:var(--p);font-weight:700}
+.img-preview{width:100%;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.img-preview img{width:100%;height:100%;object-fit:cover}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-submit{width:100%;padding:14px;background:var(--p);color:#fff;border:none;border-radius:13px;font-size:15px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;transition:background 0.2s;box-shadow:0 4px 16px rgba(123,47,190,0.3)}
+.btn-submit:hover{background:var(--pd)}
+.btn-submit:disabled{background:#C0B8CC;box-shadow:none;cursor:not-allowed}
+
+/* DELETE CONFIRM */
+.del-modal .modal{max-width:360px}
+.del-modal .modal-body{gap:20px}
+.del-modal-actions{display:flex;gap:10px}
+.del-modal-actions button{flex:1;padding:12px;border-radius:12px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer}
+.btn-cancel{background:var(--bg);border:1.5px solid var(--border);color:var(--muted)}
+.btn-cancel:hover{background:var(--border)}
+.btn-confirm-del{background:var(--err);border:none;color:#fff}
+.btn-confirm-del:hover{background:#C62828}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:999}
+.toast{padding:12px 18px;border-radius:12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.12);animation:toastIn 0.3s ease;max-width:300px}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9}
+.toast.error{background:#FFEBEE;color:#B71C1C;border:1px solid #FFCDD2}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">🛒</span>
+    <h2>Mini<span>Market</span></h2>
+    <p>Seller Panel</p>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" id="nav-products">
+      <span>📦</span> Mahsulotlarim
+    </button>
+    <button class="nav-item" disabled><span>🛍️</span> Buyurtmalar</button>
+    <button class="nav-item" disabled><span>📊</span> Statistika</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-info">
+      <div class="avatar" id="sideAvatar">S</div>
+      <div>
+        <div class="u-name" id="sideUsername">...</div>
+        <div class="u-role">Sotuvchi</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">🚪 Chiqish</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Mahsulotlarim</h1>
+      <p>O'z mahsulotlaringizni boshqaring</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-refresh" onclick="loadProducts()">🔄 Yangilash</button>
+      <button class="btn-add-product" onclick="openAddModal()">+ Mahsulot qo'shish</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-icon purple">📦</div>
+        <div><div class="stat-label">Jami mahsulot</div><div class="stat-value" id="totalProd">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div><div class="stat-label">Stokda bor</div><div class="stat-value" id="inStock">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">💰</div>
+        <div><div class="stat-label">O'rtacha narx</div><div class="stat-value" id="avgPrice">—</div></div>
+      </div>
+    </div>
+
+    <div id="prodContainer">
+      <div class="loading-state"><div class="spin"></div> Yuklanmoqda...</div>
+    </div>
+  </div>
+</main>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="prodModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Mahsulot qo'shish</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Rasm</label>
+        <div class="img-upload-box" id="uploadBox">
+          <input type="file" id="prodImage" accept="image/*" onchange="previewImage()">
+          <div class="upload-icon">🖼️</div>
+          <p>Rasm tanlash uchun bosing yoki <span>ko'rib chiqing</span></p>
+        </div>
+        <div class="img-preview" id="imgPreview" style="display:none">
+          <img id="previewImg" src="" alt="">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Mahsulot nomi</label>
+        <input type="text" id="prodName" placeholder="Mahsulot nomini kiriting">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Narxi (so'm)</label>
+          <input type="number" id="prodPrice" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Stok (dona)</label>
+          <input type="number" id="prodStock" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Kategoriya</label>
+        <select id="prodCategory">
+          <option value="">Kategoriya tanlang...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tavsif</label>
+        <textarea id="prodDesc" placeholder="Mahsulot haqida qisqacha..."></textarea>
+      </div>
+      <button class="btn-submit" id="submitBtn" onclick="submitProduct()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay del-modal" id="delModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🗑️ O'chirishni tasdiqlang</h3>
+      <button class="modal-close" onclick="closeDelModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--muted);line-height:1.6">
+        <strong id="delProdName" style="color:var(--text)"></strong> mahsulotini o'chirasizmi? Bu amalni ortga qaytarib bo'lmaydi.
+      </p>
+      <div class="del-modal-actions">
+        <button class="btn-cancel" onclick="closeDelModal()">Bekor qilish</button>
+        <button class="btn-confirm-del" id="confirmDelBtn" onclick="confirmDelete()">Ha, o'chirish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const BASE  = 'http://127.0.0.1:8000';
+const token = localStorage.getItem('access');
+const uname = localStorage.getItem('username');
+const urole = localStorage.getItem('is_admin');
+
+if (!token || urole !== 'seller') window.location.href = '/login.html';
+
+document.getElementById('sideUsername').textContent = uname || 'Seller';
+document.getElementById('sideAvatar').textContent   = (uname || 'S')[0].toUpperCase();
+
+var allProducts  = [];
+var allCategories = [];
+var editingId    = null;
+var deleteId     = null;
+
+// ── LOAD ────────────────────────────────────────────
+async function loadProducts() {
+  document.getElementById('prodContainer').innerHTML =
+    '<div class="loading-state"><div class="spin"></div> Yuklanmoqda...</div>';
+  try {
+    var res = await fetch(BASE + '/product/customer/', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.status === 401) { logout(); return; }
+    allProducts = await res.json();
+    updateStats();
+    renderProducts();
+  } catch(e) {
+    document.getElementById('prodContainer').innerHTML =
+      '<div class="loading-state">⚠️ Server bilan boglanib bolmadi</div>';
+  }
+}
+
+async function loadCategories() {
+  try {
+    var res = await fetch(BASE + '/product/category/', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    allCategories = await res.json();
+    renderCategoryOptions();
+  } catch(e) {}
+}
+
+function renderCategoryOptions() {
+  var sel = document.getElementById('prodCategory');
+  sel.innerHTML = '<option value="">Kategoriya tanlang...</option>';
+  allCategories.forEach(function(c) {
+    var opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+}
+
+// ── STATS ────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('totalProd').textContent = allProducts.length;
+  document.getElementById('inStock').textContent   = allProducts.filter(function(p){ return p.stock > 0; }).length;
+  var avg = allProducts.length
+    ? Math.round(allProducts.reduce(function(s,p){ return s + parseFloat(p.price); }, 0) / allProducts.length)
+    : 0;
+  document.getElementById('avgPrice').textContent = avg ? formatPrice(avg) : '—';
+}
+
+function formatPrice(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so\'m';
+}
+
+// ── RENDER ───────────────────────────────────────────
+function renderProducts() {
+  if (!allProducts.length) {
+    document.getElementById('prodContainer').innerHTML =
+      '<div class="prod-grid"><div class="empty-state">' +
+        '<div class="emoji">📦</div>' +
+        '<p>Mahsulot yo\'q</p>' +
+        '<span>Birinchi mahsulotingizni qo\'shing</span>' +
+      '</div></div>';
+    return;
+  }
+
+  var cards = allProducts.map(function(p) {
+    var imgSrc = p.image ? (p.image.startsWith('http') ? p.image : BASE + p.image) : '';
+    var imgEl  = imgSrc
+      ? '<img src="' + imgSrc + '" style="width:100%;height:100%;object-fit:cover;display:block">'
+      : '<span style="font-size:40px">📦</span>';
+
+    var catName = '';
+    var cat = allCategories.find(function(c){ return c.id === p.category; });
+    if (cat) catName = cat.name;
+
+    return '<div class="prod-card">' +
+      '<div class="prod-img">' + imgEl + '</div>' +
+      '<div class="prod-body">' +
+        '<div class="prod-name" title="' + p.name + '">' + p.name + '</div>' +
+        '<div class="prod-price">' + formatPrice(parseFloat(p.price)) + '</div>' +
+        '<div class="prod-desc">' + (p.description || '') + '</div>' +
+        '<div class="prod-meta">' +
+          '<span class="badge stock">📦 ' + p.stock + ' dona</span>' +
+          (catName ? '<span class="badge cat">🏷️ ' + catName + '</span>' : '') +
+        '</div>' +
+        '<div class="prod-actions">' +
+          '<button class="btn-edit" onclick="openEditModal(' + p.id + ')">✏️ Tahrirlash</button>' +
+          '<button class="btn-del" onclick="openDelModal(' + p.id + ',\'' + p.name.replace(/'/g,"\\'") + '\')">🗑️</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  document.getElementById('prodContainer').innerHTML = '<div class="prod-grid">' + cards + '</div>';
+}
+
+// ── IMAGE PREVIEW ─────────────────────────────────────
+function previewImage() {
+  var file = document.getElementById('prodImage').files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('uploadBox').style.display  = 'none';
+    document.getElementById('imgPreview').style.display = 'flex';
+    document.getElementById('previewImg').src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetImagePreview() {
+  document.getElementById('uploadBox').style.display  = 'block';
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('previewImg').src = '';
+  document.getElementById('prodImage').value = '';
+}
+
+// ── MODAL ─────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = "Mahsulot qo'shish";
+  document.getElementById('prodName').value    = '';
+  document.getElementById('prodPrice').value   = '';
+  document.getElementById('prodStock').value   = '';
+  document.getElementById('prodDesc').value    = '';
+  document.getElementById('prodCategory').value = '';
+  document.getElementById('submitBtn').textContent = "Qo'shish";
+  resetImagePreview();
+  document.getElementById('prodModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  var p = allProducts.find(function(x){ return x.id === id; });
+  if (!p) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Tahrirlash';
+  document.getElementById('prodName').value    = p.name;
+  document.getElementById('prodPrice').value   = parseFloat(p.price);
+  document.getElementById('prodStock').value   = p.stock;
+  document.getElementById('prodDesc').value    = p.description || '';
+  document.getElementById('prodCategory').value = p.category;
+  document.getElementById('submitBtn').textContent = 'Saqlash';
+
+  // Show existing image
+  var imgSrc = p.image ? (p.image.startsWith('http') ? p.image : BASE + p.image) : '';
+  if (imgSrc) {
+    document.getElementById('uploadBox').style.display  = 'none';
+    document.getElementById('imgPreview').style.display = 'flex';
+    document.getElementById('previewImg').src = imgSrc;
+  } else {
+    resetImagePreview();
+  }
+  document.getElementById('prodImage').value = '';
+  document.getElementById('prodModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('prodModal').classList.remove('open');
+  editingId = null;
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = false;
+  btn.textContent = "Qo'shish";
+}
+
+// ── SUBMIT ────────────────────────────────────────────
+async function submitProduct() {
+  var name     = document.getElementById('prodName').value.trim();
+  var price    = document.getElementById('prodPrice').value.trim();
+  var stock    = document.getElementById('prodStock').value.trim();
+  var category = document.getElementById('prodCategory').value;
+  var desc     = document.getElementById('prodDesc').value.trim();
+  var imageFile = document.getElementById('prodImage').files[0];
+  var btn = document.getElementById('submitBtn');
+
+  if (!name)     { showToast('❌ Nom kiriting', 'error'); return; }
+  if (!price)    { showToast('❌ Narx kiriting', 'error'); return; }
+  if (!stock)    { showToast('❌ Stok kiriting', 'error'); return; }
+  if (!category) { showToast('❌ Kategoriya tanlang', 'error'); return; }
+
+  var fd = new FormData();
+  fd.append('name', name);
+  fd.append('price', price);
+  fd.append('stock', stock);
+  fd.append('category', category);
+  fd.append('description', desc);
+  if (imageFile) fd.append('image', imageFile);
+
+  btn.disabled = true;
+  btn.textContent = 'Saqlanmoqda...';
+
+  try {
+    var url    = editingId ? BASE + '/product/customer/' + editingId + '/' : BASE + '/product/customer/';
+    var method = editingId ? 'PATCH' : 'POST';
+    var res = await fetch(url, {
+      method: method,
+      headers: { 'Authorization': 'Bearer ' + token },
+      body: fd
+    });
+
+    var data = await res.json();
+    console.log('Response:', res.status, data);
+
+    if (!res.ok) {
+      var errMsg = typeof data === 'object'
+        ? Object.entries(data).map(function(e){ return e[0] + ': ' + JSON.stringify(e[1]); }).join(' | ')
+        : String(data);
+      showToast('❌ ' + (errMsg || 'Xatolik'), 'error');
+      btn.disabled = false;
+      btn.textContent = editingId ? 'Saqlash' : "Qo'shish";
+      return;
+    }
+
+    if (editingId) {
+      var idx = allProducts.findIndex(function(x){ return x.id === editingId; });
+      if (idx !== -1) allProducts[idx] = data;
+      showToast('✅ Mahsulot yangilandi', 'success');
+    } else {
+      allProducts.push(data);
+      showToast('✅ Mahsulot qo\u02bcshildi', 'success');
+    }
+    updateStats();
+    renderProducts();
+    closeModal();
+  } catch(e) {
+    console.error('Fetch xatosi:', e);
+    showToast('❌ Server bilan boglanib bolmadi', 'error');
+    btn.disabled = false;
+    btn.textContent = editingId ? 'Saqlash' : "Qo'shish";
+  }
+}
+
+// ── DELETE ────────────────────────────────────────────
+function openDelModal(id, name) {
+  deleteId = id;
+  document.getElementById('delProdName').textContent = '"' + name + '"';
+  document.getElementById('delModal').classList.add('open');
+}
+
+function closeDelModal() {
+  deleteId = null;
+  document.getElementById('delModal').classList.remove('open');
+  var btn = document.getElementById('confirmDelBtn');
+  btn.disabled = false;
+  btn.textContent = "Ha, o'chirish";
+}
+
+async function confirmDelete() {
+  if (!deleteId) return;
+  var btn = document.getElementById('confirmDelBtn');
+  btn.disabled = true; btn.textContent = "O'chirilmoqda...";
+  try {
+    var res = await fetch(BASE + '/product/customer/' + deleteId + '/', {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) throw new Error();
+    allProducts = allProducts.filter(function(p){ return p.id !== deleteId; });
+    updateStats(); renderProducts(); closeDelModal();
+    showToast("🗑️ Mahsulot o'chirildi", 'success');
+  } catch(e) {
+    showToast("❌ O'chirishda xatolik", 'error');
+    btn.disabled = false; btn.textContent = "Ha, o'chirish";
+  }
+}
+
+// Close modals on overlay click
+document.getElementById('prodModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+document.getElementById('delModal').addEventListener('click',  function(e){ if(e.target===this) closeDelModal(); });
+
+// ── TOAST & LOGOUT ────────────────────────────────────
+function showToast(msg, type) {
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3500);
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = '/login.html';
+}
+
+// INIT
+loadCategories();
+loadProducts();
+</script>
+</body>
+</html>
